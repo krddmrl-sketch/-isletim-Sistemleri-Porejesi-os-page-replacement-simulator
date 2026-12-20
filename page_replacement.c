@@ -1,14 +1,8 @@
-/*
- * Sayfa Degistirme (Page Replacement) Simulatoru - Isletim Sistemleri Final Projesi
- * Algoritmalar: FIFO, LRU, Optimal
- * Derleme   : gcc page_replacement.c -o page_replacement
- * Calistirma: ./page_replacement   (cerceve sayisi ve sayfa dizisi kullanicidan alinir)
- */
 #include <stdio.h>
 #include <stdlib.h>
 
-#define MAX_F 7     /* en fazla cerceve (frame) sayisi */
-#define MAX_N 15    /* en fazla referans sayisi        */
+#define MAX_F 7
+#define MAX_N 15
 
 enum { FIFO, LRU, OPT };
 
@@ -41,7 +35,6 @@ static void read_refs(int ref[], int n) {
     }
 }
 
-/* Secilen algoritmayi calistirir, tabloyu yazdirir, sayfa hatasi sayisini dondurur */
 static int simulate(int algo, const char *name, const int ref[], int n, int f) {
     int frames[MAX_F], load[MAX_F], used[MAX_F];
     int hist[MAX_N][MAX_F], fault[MAX_N];
@@ -53,21 +46,21 @@ static int simulate(int algo, const char *name, const int ref[], int n, int f) {
         int hit = -1;
         for (int k = 0; k < f; k++) if (frames[k] == ref[i]) hit = k;
 
-        if (hit >= 0) {                       /* sayfa bellekte: isabet */
+        if (hit >= 0) {
             fault[i] = 0;
             used[hit] = i;
-        } else {                              /* sayfa hatasi */
+        } else {
             fault[i] = 1; faults++;
             int victim = -1;
             for (int k = 0; k < f; k++) if (frames[k] == -1) { victim = k; break; }
-            if (victim < 0) {                 /* bos cerceve yok: kurban sec */
+            if (victim < 0) {
                 victim = 0;
                 int best = 0, have = 0;
                 for (int k = 0; k < f; k++) {
                     int score;
-                    if (algo == FIFO)      score = -load[k];   /* en eski yuklenen */
-                    else if (algo == LRU)  score = -used[k];   /* en az yakin zamanda kullanilan */
-                    else {                                      /* en gec kullanilacak */
+                    if (algo == FIFO)      score = -load[k];
+                    else if (algo == LRU)  score = -used[k];
+                    else {
                         score = n + 1;
                         for (int j = i + 1; j < n; j++)
                             if (ref[j] == frames[k]) { score = j; break; }
